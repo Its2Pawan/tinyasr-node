@@ -1,0 +1,42 @@
+{
+  "name": "tinyasr-voice-js",
+  "version": "1.0.0",
+  "description": "Telegram TinyASR voice to text for Node.js - auto downloads model, Hindi English 75 languages",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "tinyasr": "bin/tinyasr.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "helper.py",
+    "bin",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node -e \"const m=require('./index.js'); console.log(Object.keys(m));\""
+  },
+  "keywords": [
+    "tinyasr",
+    "speech-to-text",
+    "asr",
+    "voice",
+    "telegram",
+    "hindi",
+    "transcribe"
+  ],
+  "author": "Pawan Kumar (Its2Pawan) — Vibe Coder",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Its2Pawan/tinyasr-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Its2Pawan/tinyasr-node/issues"
+  },
+  "homepage": "https://github.com/Its2Pawan/tinyasr-node#readme",
+  "engines": {
+    "node": ">=16"
+  }
+}
