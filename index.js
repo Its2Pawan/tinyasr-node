@@ -28,6 +28,7 @@ const MODEL_BASE_URL =
 // across all packs published by TelegramMessenger/TinyASR).
 const PACKS = {
   hi: 'hi-mr-ur',
+  hinglish: 'hi-mr-ur',
   mr: 'hi-mr-ur',
   ur: 'hi-mr-ur',
   en: 'en-ru-uk',
@@ -145,12 +146,127 @@ function ensureVenv() {
   return python;
 }
 
+
+// --- Hinglish: Devanagari -> Roman transliteration -------------------
+
+const DEVANAGARI_VOWELS = {
+  'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo',
+  'ऋ': 'ri', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऑ': 'o', 'ऍ': 'e',
+};
+
+const DEVANAGARI_CONSONANTS = {
+  'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+  'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'ny',
+  'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+  'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh',
+  'ष': 'sh', 'स': 's', 'ह': 'h',
+  'क़': 'q', 'ख़': 'kh', 'ग़': 'gh', 'ज़': 'z', 'फ़': 'f',
+  'ड़': 'd', 'ढ़': 'dh',
+};
+
+const DEVANAGARI_MATRAS = {
+  'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+  'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'e',
+};
+
+const DEVANAGARI_SIGNS = {
+  'ं': 'n', 'ँ': 'n', 'ः': 'h', 'ॐ': 'om', '।': '.', '॥': '.',
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+};
+
+// Common words whose everyday Hinglish spelling differs from a
+// letter-by-letter transliteration.
+const HINGLISH_WORDS = {
+  'नहीं': 'nahin', 'हैं': 'hain', 'मैं': 'main', 'हूँ': 'hun',
+  'हूं': 'hun', 'धन्यवाद': 'dhanyavad', 'अच्छा': 'achha',
+  'कृपया': 'kripya', 'भाई': 'bhai', 'स्कूल': 'school', 'ज्ञान': 'gyan', 'ज्ञानी': 'gyani',
+};
+
+function isDevanagariLetter(ch) {
+  return Boolean(
+    DEVANAGARI_VOWELS[ch] || DEVANAGARI_CONSONANTS[ch] || DEVANAGARI_MATRAS[ch]
+  );
+}
+
+function transliterateWord(word) {
+  const wrapped = word.match(
+    /^([^\u0900-\u097F]*)([\u0900-\u097F]+)([^\u0900-\u097F]*)$/
+  );
+  if (wrapped && HINGLISH_WORDS[wrapped[2]]) {
+    return wrapped[1] + HINGLISH_WORDS[wrapped[2]] + wrapped[3];
+  }
+  const chars = [...word];
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const withNukta = ch + (chars[i + 1] || '');
+    const consonant =
+      DEVANAGARI_CONSONANTS[withNukta] || DEVANAGARI_CONSONANTS[ch];
+    if (consonant) {
+      if (DEVANAGARI_CONSONANTS[withNukta]) i++; // consume nukta
+      const next = chars[i + 1];
+      if (next && DEVANAGARI_MATRAS[next]) {
+        let vowel = DEVANAGARI_MATRAS[next];
+        const rest = chars.slice(i + 2);
+        const wordFinal = !rest.some(isDevanagariLetter);
+        // Everyday Hinglish shortens final long vowels: मेरा -> mera,
+        // हिंदी -> hindi.
+        if (wordFinal && vowel === 'aa') vowel = 'a';
+        if (wordFinal && vowel === 'ee') vowel = 'i';
+        out += consonant + vowel;
+        i++; // consume matra
+      } else if (next === '्') {
+        out += consonant; // virama: no inherent vowel
+        i++;
+      } else {
+        const rest = chars.slice(i + 1);
+        const wordFinal = !rest.some(isDevanagariLetter);
+        // Schwa deletion: drop the inherent 'a' at the end of a word
+        // (नाम -> naam) and before a syllable with a matra
+        // (करना -> karna), but keep it in the first syllable.
+        let nextHasMatra = false;
+        if (rest.length >= 2 && DEVANAGARI_CONSONANTS[rest[0]]) {
+          const afterNext = rest[1] === '़' ? rest[2] : rest[1];
+          nextHasMatra = Boolean(afterNext && DEVANAGARI_MATRAS[afterNext]);
+        }
+        const dropSchwa = wordFinal || (out !== '' && nextHasMatra);
+        out += consonant + (dropSchwa ? '' : 'a');
+      }
+    } else if (DEVANAGARI_VOWELS[ch]) {
+      out += DEVANAGARI_VOWELS[ch];
+    } else if (DEVANAGARI_MATRAS[ch]) {
+      out += DEVANAGARI_MATRAS[ch];
+    } else if (DEVANAGARI_SIGNS[ch]) {
+      out += DEVANAGARI_SIGNS[ch];
+    } else if (ch !== '्' && ch !== '़') {
+      out += ch; // Latin text, digits and punctuation pass through
+    }
+  }
+  return out;
+}
+
+/**
+ * Transliterate Devanagari Hindi text to Roman Hinglish.
+ * Example: toHinglish('मेरा नाम पवन है') === 'mera naam pavan hai'
+ */
+function toHinglish(text) {
+  if (!text) return '';
+  return String(text)
+    .split(/(\s+)/)
+    .map((part) => (/^\s+$/.test(part) ? part : transliterateWord(part)))
+    .join('');
+}
+
 /**
  * Transcribe an audio file.
  *
  * @param {string} audio Path to the audio file (e.g. .ogg/.wav voice note).
  * @param {string|{lang?: string, language?: string}} [lang]
- *        Language code such as 'hi' (default) or 'en', or an options object.
+ *        Language code such as 'hi' (default), 'en' or 'hinglish'
+ *        (Hindi speech returned in Roman script), or an options object.
  * @returns {Promise<{text: string}>}
  */
 async function transcribe(audio, lang) {
@@ -165,7 +281,8 @@ async function transcribe(audio, lang) {
     language = lang.lang || lang.language || language;
   }
 
-  const modelPath = await ensureModel(language);
+  const hinglish = String(language).toLowerCase() === 'hinglish';
+  const modelPath = await ensureModel(hinglish ? 'hi' : language);
   const python = ensureVenv();
   const helper = path.join(__dirname, 'helper.py');
 
@@ -191,7 +308,8 @@ async function transcribe(audio, lang) {
       try {
         const lines = stdout.trim().split(/\r?\n/).filter(Boolean);
         const parsed = JSON.parse(lines[lines.length - 1]);
-        resolve({ text: String(parsed.text || '') });
+        const rawText = String(parsed.text || '');
+        resolve({ text: hinglish ? toHinglish(rawText) : rawText });
       } catch (err) {
         reject(
           new Error(
@@ -204,4 +322,11 @@ async function transcribe(audio, lang) {
   });
 }
 
-module.exports = { ensureModel, ensureVenv, transcribe, PACKS, cacheDir };
+module.exports = {
+  ensureModel,
+  ensureVenv,
+  transcribe,
+  toHinglish,
+  PACKS,
+  cacheDir,
+};

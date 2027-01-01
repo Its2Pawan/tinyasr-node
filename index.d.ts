@@ -26,6 +26,9 @@ export function ensureModel(lang?: string): Promise<string>;
  */
 export function ensureVenv(): string;
 
+/** Transliterate Devanagari Hindi text to Roman Hinglish. */
+export function toHinglish(text: string): string;
+
 /**
  * Transcribe an audio file. `lang` defaults to 'hi';
  * use 'en' for English. Returns `{ text }`.

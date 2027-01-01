@@ -25,6 +25,10 @@ async function main() {
   // English
   const english = await transcribe('voice.ogg', 'en');
   console.log(english.text);
+
+  // Hinglish (Hindi speech, Roman script)
+  const hinglish = await transcribe('voice.ogg', 'hinglish');
+  console.log(hinglish.text); // e.g. "mera naam pavan hai"
 }
 
 main().catch(console.error);
@@ -37,6 +41,7 @@ main().catch(console.error);
 | Code | Model pack | Languages in pack |
 | ---- | ---------- | ----------------- |
 | `hi` | `hi-mr-ur` | Hindi, Marathi, Urdu |
+| `hinglish` | `hi-mr-ur` | Hindi, transliterated to Roman (Hinglish) |
 | `en` | `en-ru-uk` | English, Russian, Ukrainian |
 
 `mr`, `ur`, `ru` and `uk` are accepted too, as is a TinyASR pack name directly (for example `ensureModel('hi-mr-ur')`). TinyASR packs cover 75 languages in total.
@@ -44,11 +49,12 @@ main().catch(console.error);
 ### API
 
 ```js
-const { transcribe, ensureModel, ensureVenv } = require('tinyasr-voice-js');
+const { transcribe, ensureModel, ensureVenv, toHinglish } = require('tinyasr-voice-js');
 ```
 
 - `transcribe(audio, lang = 'hi')` — transcribe an audio file, resolves to `{ text }`. `lang` may also be an options object: `transcribe(audio, { lang: 'en' })`.
 - `ensureModel(lang)` — download the model pack for a language if needed; resolves to the local `.tzf` model path.
+- `toHinglish(text)` — transliterate Devanagari Hindi text to Roman Hinglish, e.g. `toHinglish('मेरा नाम पवन है')` returns `'mera naam pavan hai'`. Using `transcribe(audio, 'hinglish')` runs the Hindi (`hi`) model and converts its Devanagari output with this function.
 - `ensureVenv()` — create the Python venv and install `tinyasr` if needed; returns the venv python path.
 
 TypeScript declarations are included (`index.d.ts`).
