@@ -4,8 +4,11 @@
  * tinyasr-voice-js
  * Telegram TinyASR voice-to-text for Node.js.
  *
- * On first use for a language this package:
- *   1. downloads the TinyASR model pack from
+ * The Hindi (hi-mr-ur) and English (en-ru-uk) model packs are
+ * preinstalled in the bundled models/ folder, so they need no
+ * download. On first use for a language this package:
+ *   1. uses the bundled models/<pack>.tzf.gz if present, otherwise
+ *      downloads the TinyASR model pack from
  *      huggingface.co/TelegramMessenger/TinyASR (models/<pack>.tzf.gz)
  *      into ~/.cache/tinyasr-voice-js/models/
  *   2. creates a Python virtual environment in
@@ -95,7 +98,10 @@ function download(url, dest) {
 }
 
 /**
- * Make sure the model pack for `lang` is downloaded.
+ * Make sure the model pack for `lang` is available locally.
+ * Bundled models/<pack>.tzf.gz (preinstalled Hindi and English
+ * packs) are used first with no download; other packs are
+ * downloaded once into the cache.
  * Returns the path to the local .tzf model file.
  */
 async function ensureModel(lang) {
@@ -104,6 +110,20 @@ async function ensureModel(lang) {
   fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(dir, pack + '.tzf');
   if (fs.existsSync(dest) && fs.statSync(dest).size > 0) return dest;
+  const bundled = path.join(__dirname, 'models', pack + '.tzf.gz');
+  if (fs.existsSync(bundled) && fs.statSync(bundled).size > 0) {
+    // Preinstalled model: decompress the bundled pack, no download.
+    await new Promise((resolve, reject) => {
+      const tmp = dest + '.part';
+      const out = fs.createWriteStream(tmp);
+      const gunzip = zlib.createGunzip();
+      fs.createReadStream(bundled).pipe(gunzip).pipe(out);
+      out.on('finish', () => { fs.renameSync(tmp, dest); resolve(); });
+      out.on('error', reject);
+      gunzip.on('error', reject);
+    });
+    return dest;
+  }
   await download(MODEL_BASE_URL + '/' + pack + '.tzf.gz', dest);
   return dest;
 }

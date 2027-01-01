@@ -1,0 +1,43 @@
+# tinyasr-voice-js
+
+> Telegram TinyASR voice-to-text for Node.js. Hindi, Hinglish and English model packs are preinstalled in the package (models/), so transcription needs no model download. On first use it creates a Python venv in ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr. Requires Node.js >= 16 and Python 3 with venv.
+
+Install: npm install tinyasr-voice-js
+
+## Usage
+
+```js
+const { transcribe } = require('tinyasr-voice-js');
+const hindi = await transcribe('voice.ogg', 'hi');       // Devanagari text
+const hinglish = await transcribe('voice.ogg', 'hinglish'); // Roman Hinglish, e.g. "mera naam pavan hai"
+const english = await transcribe('voice.ogg', 'en');
+// each resolves to { text }
+```
+
+CLI: npx tinyasr voice.ogg --lang hi|hinglish|en [--json]
+
+## API
+
+- transcribe(audio, lang='hi') -> Promise<{text}>; lang is a code ('hi', 'hinglish', 'en', 'mr', 'ur', 'ru', 'uk'), a TinyASR pack name, or {lang} options object. 'hinglish' runs the Hindi model and transliterates Devanagari output to Roman.
+- ensureModel(lang) -> Promise<path to .tzf model>; bundled models/<pack>.tzf.gz used first (hi-mr-ur, en-ru-uk), other packs downloaded once from huggingface.co/TelegramMessenger/TinyASR into ~/.cache/tinyasr-voice-js/models/.
+- ensureVenv() -> path to venv python; creates ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr once.
+- toHinglish(text) -> Roman Hinglish string, e.g. toHinglish('मेरा नाम पवन है') === 'mera naam pavan hai'.
+- PACKS: {hi:'hi-mr-ur', hinglish:'hi-mr-ur', mr:'hi-mr-ur', ur:'hi-mr-ur', en:'en-ru-uk', ru:'en-ru-uk', uk:'en-ru-uk'}
+- cacheDir() -> $XDG_CACHE_HOME/tinyasr-voice-js or ~/.cache/tinyasr-voice-js
+
+## Docs
+
+- [Getting started](https://github.com/Its2Pawan/tinyasr-node/blob/main/docs/getting-started.md)
+- [API reference](https://github.com/Its2Pawan/tinyasr-node/blob/main/docs/api.md)
+- [Languages](https://github.com/Its2Pawan/tinyasr-node/blob/main/docs/languages.md)
+- [Examples](https://github.com/Its2Pawan/tinyasr-node/blob/main/docs/examples.md)
+- [FAQ](https://github.com/Its2Pawan/tinyasr-node/blob/main/docs/faq.md)
+- [AI agent guide](https://github.com/Its2Pawan/tinyasr-node/blob/main/AGENT.md)
+
+## Facts
+
+- npm: https://www.npmjs.com/package/tinyasr-voice-js
+- Repo: https://github.com/Its2Pawan/tinyasr-node
+- License: GPL-3.0-or-later
+- Author: Pawan Kumar (Its2Pawan) — Vibe Coder
+- Package size is about 65 MB because the Hindi and English model packs are preinstalled.
