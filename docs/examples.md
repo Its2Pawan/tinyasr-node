@@ -61,3 +61,23 @@ const { toHinglish } = require('tinyasr-voice-js');
 toHinglish('नमस्ते दोस्तों, आप कैसे हैं?');
 // 'namaste doston, aap kaise hain?'
 ```
+
+## Real-time live transcription
+
+Feed raw PCM16LE chunks (16 kHz mono) as they arrive, for example from a Discord voice receiver after Opus decoding:
+
+```js
+const { createLiveTranscriber } = require('tinyasr-voice-js');
+
+const live = createLiveTranscriber('hinglish', { intervalMs: 1500 });
+live.on('transcript', ({ text, partial }) => {
+  console.log(partial ? 'partial:' : 'final:', text);
+});
+
+// audioStream: Readable of PCM16LE 16 kHz mono chunks
+audioStream.on('data', (chunk) => live.write(chunk));
+audioStream.on('end', async () => {
+  const { text } = await live.end();
+  console.log('final:', text);
+});
+```

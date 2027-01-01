@@ -47,12 +47,13 @@ See [docs/languages.md](docs/languages.md) for the full table of language codes 
 ### API
 
 ```js
-const { transcribe, ensureModel, ensureVenv, toHinglish } = require('tinyasr-voice-js');
+const { transcribe, transcribeStream, createLiveTranscriber, ensureModel, ensureVenv, toHinglish } = require('tinyasr-voice-js');
 ```
 
 - `transcribe(audio, lang = 'hi')` — transcribe an audio file, resolves to `{ text }`. `lang` may also be an options object: `transcribe(audio, { lang: 'en' })`.
 - `ensureModel(lang)` — use the preinstalled bundled model pack for Hindi/English, or download the model pack for a language if needed; resolves to the local `.tzf` model path.
 - `toHinglish(text)` — transliterate Devanagari Hindi text to Roman Hinglish, e.g. `toHinglish('मेरा नाम पवन है')` returns `'mera naam pavan hai'`. Using `transcribe(audio, 'hinglish')` runs the Hindi (`hi`) model and converts its Devanagari output with this function.
+- `createLiveTranscriber(lang, { intervalMs })` / `transcribeStream(pcmStream, lang)` — real-time transcription of raw PCM16LE chunks (16 kHz mono), emitting/yielding partial transcripts and a final result. See [docs/api.md](docs/api.md#real-time--streaming).
 - `ensureVenv()` — create the Python venv and install `tinyasr` if needed; returns the venv python path.
 
 TypeScript declarations are included (`index.d.ts`).

@@ -65,3 +65,24 @@ Returns the cache directory used for models and the Python venv: `$XDG_CACHE_HOM
 1. `ensureModel(lang)` resolves the pack, using the bundled `models/<pack>.tzf.gz` first when present.
 2. `ensureVenv()` prepares the Python venv with `tinyasr` installed.
 3. The bundled `helper.py` is run with that venv; it loads the TinyASR model, transcribes the audio and prints JSON, which Node returns as `{ text }` (converted with `toHinglish` for `lang: 'hinglish'`).
+
+## Real-time / streaming
+
+Chunks are raw PCM16LE audio (16 kHz mono by default, for example decoded Opus/microphone frames). Buffered audio is transcribed every `intervalMs` (default 2000) for partial results and once more at the end.
+
+```js
+const { createLiveTranscriber, transcribeStream } = require('tinyasr-voice-js');
+
+const live = createLiveTranscriber('hinglish', { intervalMs: 1500 });
+live.on('transcript', ({ text, partial }) => {
+  console.log(partial ? 'partial:' : 'final:', text);
+});
+live.write(pcmChunk); // Buffer of PCM16LE 16 kHz mono audio
+const { text } = await live.end();
+
+for await (const result of transcribeStream(pcmReadableStream, 'en')) {
+  console.log(result.partial ? 'partial:' : 'final:', result.text);
+}
+```
+
+Options: `intervalMs`, `sampleRate` (default 16000), `channels` (default 1). `LiveTranscriber` emits `transcript`, `end` and `error` events.

@@ -40,3 +40,44 @@ export function transcribe(
   audio: string,
   lang?: string | TranscribeOptions
 ): Promise<TranscribeResult>;
+
+export interface LiveOptions extends TranscribeOptions {
+  /** Milliseconds between partial transcripts. Default 2000. */
+  intervalMs?: number;
+  /** PCM sample rate. Default 16000. */
+  sampleRate?: number;
+  /** PCM channel count. Default 1. */
+  channels?: number;
+  onError?: (err: Error) => void;
+}
+
+export interface LiveResult {
+  text: string;
+  partial: boolean;
+}
+
+export class LiveTranscriber {
+  constructor(lang?: string, options?: LiveOptions);
+  on(event: 'transcript', listener: (result: LiveResult) => void): this;
+  on(event: 'end', listener: (result: LiveResult) => void): this;
+  on(event: 'error', listener: (err: Error) => void): this;
+  /** Feed a Buffer of raw PCM16LE audio (16 kHz mono by default). */
+  write(chunk: Buffer): this;
+  end(): Promise<LiveResult>;
+}
+
+/** Create a real-time transcriber emitting partial and final transcripts. */
+export function createLiveTranscriber(
+  lang?: string | LiveOptions,
+  options?: LiveOptions
+): LiveTranscriber;
+
+/**
+ * Transcribe a live PCM16LE stream (Readable or async iterable of
+ * Buffers), yielding partial results and a final result.
+ */
+export function transcribeStream(
+  stream: AsyncIterable<Buffer>,
+  lang?: string | LiveOptions,
+  options?: LiveOptions
+): AsyncGenerator<LiveResult>;

@@ -1,6 +1,6 @@
 {
   "name": "tinyasr-voice-js",
-  "version": "1.1.2027",
+  "version": "1.2.2027",
   "description": "Telegram TinyASR voice to text for Node.js - auto downloads model, Hindi English 75 languages",
   "main": "index.js",
   "types": "index.d.ts",

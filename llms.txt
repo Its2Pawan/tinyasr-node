@@ -23,6 +23,7 @@ CLI: npx tinyasr voice.ogg --lang hi|hinglish|en [--json]
 - ensureVenv() -> path to venv python; creates ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr once.
 - toHinglish(text) -> Roman Hinglish string, e.g. toHinglish('मेरा नाम पवन है') === 'mera naam pavan hai'.
 - PACKS: language code -> pack for all 73 TinyASR languages plus hinglish, e.g. hi:'hi-mr-ur', hinglish:'hi-mr-ur', en:'en-ru-uk', es:'en-es-it-pt', fr:'fr-de', ja:'ja', zh:'zh'. LANGUAGES maps codes to English names. Full table in docs/languages.md.
+- createLiveTranscriber(lang,{intervalMs}) -> LiveTranscriber: write(Buffer PCM16LE 16kHz mono), on('transcript',{text,partial}), end()->{text,partial:false}. transcribeStream(asyncIterable<Buffer>,lang) yields partial/final results.
 - cacheDir() -> $XDG_CACHE_HOME/tinyasr-voice-js or ~/.cache/tinyasr-voice-js
 
 ## Docs

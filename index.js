@@ -22,6 +22,7 @@ const path = require('path');
 const https = require('https');
 const zlib = require('zlib');
 const { spawn, spawnSync } = require('child_process');
+const { EventEmitter } = require('events');
 
 const MODEL_BASE_URL =
   'https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models';
@@ -377,10 +378,164 @@ async function transcribe(audio, lang) {
   });
 }
 
+
+// --- Real-time / streaming transcription ------------------------------
+// Chunks are raw PCM16LE audio (16 kHz mono by default, e.g. decoded
+// Discord/Opus or microphone frames). Buffered audio is transcribed
+// periodically for partial results and once more at the end.
+
+function wavBuffer(pcm, sampleRate, channels) {
+  const header = Buffer.alloc(44);
+  const byteRate = sampleRate * channels * 2;
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(channels * 2, 32);
+  header.writeUInt16LE(16, 34); // bits per sample
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+async function transcribePcm(pcm, lang, options) {
+  const sampleRate = options.sampleRate || 16000;
+  const channels = options.channels || 1;
+  const tmp = path.join(
+    os.tmpdir(),
+    'tinyasr-live-' + process.pid + '-' + Date.now() + '-' +
+      Math.random().toString(36).slice(2) + '.wav'
+  );
+  fs.writeFileSync(tmp, wavBuffer(pcm, sampleRate, channels));
+  try {
+    return await transcribe(tmp, lang);
+  } finally {
+    try { fs.unlinkSync(tmp); } catch (_) {}
+  }
+}
+
+/**
+ * Live transcriber for real-time audio.
+ *
+ * const live = createLiveTranscriber('hinglish');
+ * live.on('transcript', ({ text, partial }) => console.log(text, partial));
+ * live.write(pcmChunk); // Buffer of PCM16LE 16 kHz mono audio
+ * const { text } = await live.end();
+ */
+class LiveTranscriber extends EventEmitter {
+  constructor(lang, options) {
+    super();
+    this.lang = lang || 'hi';
+    this.options = options || {};
+    this.intervalMs = this.options.intervalMs || 2000;
+    this.chunks = [];
+    this.bytes = 0;
+    this.lastBytes = 0;
+    this.running = false;
+    this.ended = false;
+    this.timer = setInterval(() => this._partial(), this.intervalMs);
+    if (this.timer.unref) this.timer.unref();
+  }
+
+  write(chunk) {
+    if (this.ended) throw new Error('tinyasr-voice-js: write after end');
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    this.chunks.push(buf);
+    this.bytes += buf.length;
+    return this;
+  }
+
+  async _partial() {
+    if (this.running || this.ended || this.bytes === this.lastBytes) return;
+    this.running = true;
+    const snapshot = Buffer.concat(this.chunks);
+    this.lastBytes = this.bytes;
+    try {
+      const { text } = await transcribePcm(snapshot, this.lang, this.options);
+      if (!this.ended) this.emit('transcript', { text, partial: true });
+    } catch (err) {
+      this.emit('error', err);
+    } finally {
+      this.running = false;
+    }
+  }
+
+  async end() {
+    this.ended = true;
+    clearInterval(this.timer);
+    while (this.running) await new Promise((r) => setTimeout(r, 50));
+    const { text } = await transcribePcm(
+      Buffer.concat(this.chunks), this.lang, this.options
+    );
+    const result = { text, partial: false };
+    this.emit('transcript', result);
+    this.emit('end', result);
+    return result;
+  }
+}
+
+function createLiveTranscriber(lang, options) {
+  if (lang && typeof lang === 'object') {
+    options = lang;
+    lang = options.lang || options.language || 'hi';
+  }
+  return new LiveTranscriber(lang, options);
+}
+
+/**
+ * Transcribe a live PCM16LE stream (Readable or async iterable of
+ * Buffers), yielding partial results and a final result:
+ *
+ * for await (const { text, partial } of transcribeStream(stream, 'en')) {
+ *   console.log(partial ? 'partial:' : 'final:', text);
+ * }
+ */
+async function* transcribeStream(stream, lang, options) {
+  if (lang && typeof lang === 'object') {
+    options = lang;
+    lang = options.lang || options.language || 'hi';
+  }
+  options = options || {};
+  const intervalMs = options.intervalMs || 2000;
+  const chunks = [];
+  let bytes = 0;
+  let lastBytes = 0;
+  let lastRun = Date.now();
+  for await (const chunk of stream) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    chunks.push(buf);
+    bytes += buf.length;
+    if (Date.now() - lastRun >= intervalMs && bytes !== lastBytes) {
+      lastRun = Date.now();
+      lastBytes = bytes;
+      try {
+        const { text } = await transcribePcm(
+          Buffer.concat(chunks), lang || 'hi', options
+        );
+        yield { text, partial: true };
+      } catch (err) {
+        if (options.onError) options.onError(err);
+      }
+    }
+  }
+  const { text } = await transcribePcm(
+    Buffer.concat(chunks), lang || 'hi', options
+  );
+  yield { text, partial: false };
+}
+
 module.exports = {
   ensureModel,
   ensureVenv,
   transcribe,
+  transcribeStream,
+  createLiveTranscriber,
+  LiveTranscriber,
   toHinglish,
   PACKS,
   LANGUAGES,
