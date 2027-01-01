@@ -1,6 +1,6 @@
 # tinyasr-voice-js
 
-> Telegram TinyASR voice-to-text for Node.js. Hindi, Hinglish and English model packs are preinstalled in the package (models/), so transcription needs no model download. On first use it creates a Python venv in ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr. Requires Node.js >= 16 and Python 3 with venv.
+> Telegram TinyASR voice-to-text for Node.js. Hindi, Hinglish and English model packs are preinstalled; all 73 TinyASR languages supported, other packs auto-download on first use in the package (models/), so transcription needs no model download. On first use it creates a Python venv in ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr. Requires Node.js >= 16 and Python 3 with venv.
 
 Install: npm install tinyasr-voice-js
 
@@ -22,7 +22,7 @@ CLI: npx tinyasr voice.ogg --lang hi|hinglish|en [--json]
 - ensureModel(lang) -> Promise<path to .tzf model>; bundled models/<pack>.tzf.gz used first (hi-mr-ur, en-ru-uk), other packs downloaded once from huggingface.co/TelegramMessenger/TinyASR into ~/.cache/tinyasr-voice-js/models/.
 - ensureVenv() -> path to venv python; creates ~/.cache/tinyasr-voice-js/venv and pip-installs tinyasr once.
 - toHinglish(text) -> Roman Hinglish string, e.g. toHinglish('मेरा नाम पवन है') === 'mera naam pavan hai'.
-- PACKS: {hi:'hi-mr-ur', hinglish:'hi-mr-ur', mr:'hi-mr-ur', ur:'hi-mr-ur', en:'en-ru-uk', ru:'en-ru-uk', uk:'en-ru-uk'}
+- PACKS: language code -> pack for all 73 TinyASR languages plus hinglish, e.g. hi:'hi-mr-ur', hinglish:'hi-mr-ur', en:'en-ru-uk', es:'en-es-it-pt', fr:'fr-de', ja:'ja', zh:'zh'. LANGUAGES maps codes to English names. Full table in docs/languages.md.
 - cacheDir() -> $XDG_CACHE_HOME/tinyasr-voice-js or ~/.cache/tinyasr-voice-js
 
 ## Docs

@@ -6,7 +6,7 @@
 
 | Path | Purpose |
 | ---- | ------- |
-| `index.js` | Main entry. Exports `transcribe`, `ensureModel`, `ensureVenv`, `toHinglish`, `PACKS`, `cacheDir`. |
+| `index.js` | Main entry. Exports `transcribe`, `ensureModel`, `ensureVenv`, `toHinglish`, `PACKS`, `LANGUAGES`, `cacheDir`. `PACKS` maps all 73 TinyASR language codes plus `hinglish` to their packs (38 packs on HuggingFace); only `hi-mr-ur` and `en-ru-uk` are bundled, other packs auto-download on first use. Full table: `docs/languages.md`. |
 | `index.d.ts` | TypeScript declarations. Keep in sync with `index.js` exports. |
 | `helper.py` | Python helper run by `transcribe`: loads the tinyasr `Model`, prints JSON `{"text": ...}`. |
 | `bin/tinyasr.js` | CLI (`tinyasr <audio> [--lang hi\|hinglish\|en] [--json]`). |

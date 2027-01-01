@@ -30,7 +30,7 @@ Use `transcribe(audio, 'hinglish')`, or convert existing Devanagari text with `t
 
 ## Which languages are supported?
 
-Hindi, Hinglish, Marathi and Urdu via the bundled `hi-mr-ur` pack, and English, Russian and Ukrainian via the bundled `en-ru-uk` pack. Other TinyASR packs (75 languages in total) can be requested by pack name and are downloaded once. See [Languages](languages.md).
+All 73 TinyASR languages plus Hinglish. Hindi/Hinglish/Marathi/Urdu (`hi-mr-ur`) and English/Russian/Ukrainian (`en-ru-uk`) are preinstalled; every other language auto-downloads its pack on first use. See [Languages](languages.md).
 
 ## What is the license?
 

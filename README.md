@@ -40,13 +40,9 @@ main().catch(console.error);
 
 ### Languages
 
-| Code | Model pack | Languages in pack |
-| ---- | ---------- | ----------------- |
-| `hi` | `hi-mr-ur` | Hindi, Marathi, Urdu |
-| `hinglish` | `hi-mr-ur` | Hindi, transliterated to Roman (Hinglish) |
-| `en` | `en-ru-uk` | English, Russian, Ukrainian |
+Hindi, Hinglish and English models are preinstalled. All 73 TinyASR languages are supported — other languages auto-download their model pack on first use. Examples: `hi` Hindi, `hinglish` Hindi in Roman script, `en` English, `es` Spanish, `fr` French, `de` German, `ar` Arabic, `ja` Japanese, `ko` Korean, `zh` Chinese, `ta` Tamil, `te` Telugu, `bn` Bengali, `pa` Punjabi, `gu` Gujarati, `ru` Russian, `uk` Ukrainian, `ur` Urdu.
 
-`mr`, `ur`, `ru` and `uk` are accepted too, as is a TinyASR pack name directly (for example `ensureModel('hi-mr-ur')`). TinyASR packs cover 75 languages in total.
+See [docs/languages.md](docs/languages.md) for the full table of language codes and model packs.
 
 ### API
 

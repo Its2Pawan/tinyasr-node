@@ -7,6 +7,7 @@ const {
   ensureVenv,
   toHinglish,
   PACKS,
+  LANGUAGES,
   cacheDir,
 } = require('tinyasr-voice-js');
 ```
@@ -53,12 +54,7 @@ Handles vowels, consonants (including nukta forms), matras, anusvara/visarga, De
 
 Map of language code to TinyASR model pack:
 
-```js
-{
-  hi: 'hi-mr-ur', hinglish: 'hi-mr-ur', mr: 'hi-mr-ur', ur: 'hi-mr-ur',
-  en: 'en-ru-uk', ru: 'en-ru-uk', uk: 'en-ru-uk',
-}
-```
+All 73 TinyASR languages plus `hinglish` are mapped, for example `hi: 'hi-mr-ur'`, `en: 'en-ru-uk'`, `es: 'en-es-it-pt'`, `ja: 'ja'`. See [Languages](languages.md) for the full table. `LANGUAGES` maps each code to its English name, e.g. `LANGUAGES.hi === 'Hindi'`.
 
 ## `cacheDir()`
 

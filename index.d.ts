@@ -8,8 +8,11 @@ export interface TranscribeResult {
   text: string;
 }
 
-/** Language code -> TinyASR model pack, e.g. hi -> hi-mr-ur. */
+/** Language code -> TinyASR model pack for all 73 supported languages plus hinglish, e.g. hi -> hi-mr-ur, es -> en-es-it-pt. */
 export const PACKS: Record<string, string>;
+
+/** Language code -> English language name. */
+export const LANGUAGES: Record<string, string>;
 
 /** Directory where models and the Python venv are cached. */
 export function cacheDir(): string;

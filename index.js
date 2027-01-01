@@ -26,17 +26,52 @@ const { spawn, spawnSync } = require('child_process');
 const MODEL_BASE_URL =
   'https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models';
 
-// Language code -> TinyASR model pack.
-// A pack covers several related languages (75 languages in total
-// across all packs published by TelegramMessenger/TinyASR).
+// Language code -> TinyASR model pack (all packs published at
+// huggingface.co/TelegramMessenger/TinyASR). hi-mr-ur and en-ru-uk
+// are preinstalled in models/; other packs auto-download on first use.
 const PACKS = {
-  hi: 'hi-mr-ur',
-  hinglish: 'hi-mr-ur',
-  mr: 'hi-mr-ur',
-  ur: 'hi-mr-ur',
-  en: 'en-ru-uk',
-  ru: 'en-ru-uk',
-  uk: 'en-ru-uk',
+  af: 'nl-sv-no-da-is-af', am: 'am', ar: 'ar', as: 'gu-bn-pa-si-or-as',
+  az: 'tr-az', ba: 'tt-ba', be: 'be', bg: 'bg-sr-hr-bs-sl-mk',
+  bn: 'bn', bs: 'bg-sr-hr-bs-sl-mk', cs: 'pl-cs-sk', da: 'nl-sv-no-da-is-af',
+  de: 'fr-de', el: 'el', en: 'en-ru-uk', es: 'en-es-it-pt',
+  et: 'hu-fi-et', fa: 'fa', fi: 'hu-fi-et', fr: 'fr-de',
+  gu: 'gu-bn-pa-si-or-as', he: 'he', hi: 'hi-mr-ur', hinglish: 'hi-mr-ur',
+  hr: 'bg-sr-hr-bs-sl-mk', hu: 'hu-fi-et', hy: 'ka-hy', id: 'id-ms',
+  is: 'nl-sv-no-da-is-af', it: 'en-es-it-pt', ja: 'ja', ka: 'ka-hy',
+  kk: 'kk-ky', km: 'en-km', kn: 'ta-te-kn-ml', ko: 'ko',
+  ku: 'ku', ky: 'kk-ky', lo: 'th-lo', lt: 'lt-lv',
+  lv: 'lt-lv', mk: 'bg-sr-hr-bs-sl-mk', ml: 'ta-te-kn-ml', mn: 'mn',
+  mr: 'hi-mr-ur', ms: 'id-ms', my: 'my', nl: 'nl-sv-no-da-is-af',
+  no: 'nl-sv-no-da-is-af', or: 'gu-bn-pa-si-or-as', pa: 'gu-bn-pa-si-or-as', pl: 'pl-cs-sk',
+  pt: 'en-es-it-pt', ro: 'ro-sq', ru: 'en-ru-uk', si: 'gu-bn-pa-si-or-as',
+  sk: 'pl-cs-sk', sl: 'bg-sr-hr-bs-sl-mk', sq: 'ro-sq', sr: 'bg-sr-hr-bs-sl-mk',
+  sv: 'nl-sv-no-da-is-af', ta: 'ta-te-kn-ml', te: 'ta-te-kn-ml', tg: 'tg',
+  th: 'th-lo', tk: 'tk', tr: 'tr-az', tt: 'tt-ba',
+  uk: 'en-ru-uk', ur: 'hi-mr-ur', uz: 'uz', vi: 'vi',
+  yue: 'yue', zh: 'zh',
+};
+
+// Language code -> English language name.
+const LANGUAGES = {
+  af: 'Afrikaans', am: 'Amharic', ar: 'Arabic', as: 'Assamese',
+  az: 'Azerbaijani', ba: 'Bashkir', be: 'Belarusian', bg: 'Bulgarian',
+  bn: 'Bengali', bs: 'Bosnian', cs: 'Czech', da: 'Danish',
+  de: 'German', el: 'Greek', en: 'English', es: 'Spanish',
+  et: 'Estonian', fa: 'Persian', fi: 'Finnish', fr: 'French',
+  gu: 'Gujarati', he: 'Hebrew', hi: 'Hindi', hr: 'Croatian',
+  hu: 'Hungarian', hy: 'Armenian', id: 'Indonesian', is: 'Icelandic',
+  it: 'Italian', ja: 'Japanese', ka: 'Georgian', kk: 'Kazakh',
+  km: 'Khmer', kn: 'Kannada', ko: 'Korean', ku: 'Kurdish',
+  ky: 'Kyrgyz', lo: 'Lao', lt: 'Lithuanian', lv: 'Latvian',
+  mk: 'Macedonian', ml: 'Malayalam', mn: 'Mongolian', mr: 'Marathi',
+  ms: 'Malay', my: 'Burmese', nl: 'Dutch', no: 'Norwegian',
+  or: 'Odia', pa: 'Punjabi', pl: 'Polish', pt: 'Portuguese',
+  ro: 'Romanian', ru: 'Russian', si: 'Sinhala', sk: 'Slovak',
+  sl: 'Slovenian', sq: 'Albanian', sr: 'Serbian', sv: 'Swedish',
+  ta: 'Tamil', te: 'Telugu', tg: 'Tajik', th: 'Thai',
+  tk: 'Turkmen', tr: 'Turkish', tt: 'Tatar', uk: 'Ukrainian',
+  ur: 'Urdu', uz: 'Uzbek', vi: 'Vietnamese', yue: 'Cantonese',
+  zh: 'Chinese', hinglish: 'Hindi in Roman script',
 };
 
 function cacheDir() {
@@ -348,5 +383,6 @@ module.exports = {
   transcribe,
   toHinglish,
   PACKS,
+  LANGUAGES,
   cacheDir,
 };
